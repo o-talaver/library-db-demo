@@ -79,7 +79,7 @@ PRINT 'Query 1: Simple SELECT without WHERE clause (Table Scan)';
 GO
 
 SELECT
-    BookId,
+    Id,
     Title,
     ISBN,
     Publisher
@@ -101,13 +101,13 @@ PRINT 'Query 2: SELECT with WHERE on indexed column (Index Seek)';
 GO
 
 SELECT
-    BookId,
+    Id,
     Title,
     ISBN,
     Publisher,
     PageCount
 FROM dbo.Books
-WHERE ISBN = '978-0-13-468599-1';
+WHERE Id = 1;
 GO
 
 PRINT '';
@@ -153,7 +153,7 @@ PRINT '(Searching on non-indexed column)';
 GO
 
 SELECT
-    BookId,
+    ID,
     Title,
     Publisher,
     PageCount
@@ -172,11 +172,11 @@ PRINT '(Searching on indexed column with equality)';
 GO
 
 SELECT
-    BookId,
+    Id,
     Title,
     ISBN
 FROM dbo.Books
-WHERE ISBN = '978-0-13-468599-1';  -- ISBN has unique index UQ_Books_ISBN
+WHERE CategoryId = 5;  -- Non clustered index
 GO
 
 PRINT 'Result: Index Seek (B-tree navigation to exact row)';
@@ -189,14 +189,15 @@ PRINT 'Example 3: Index Seek with Range Query';
 GO
 
 SELECT
-    LoanId,
+    Id,
     MemberId,
-    BookId,
     BorrowedAt,
-    DueDate
+    DueDate,
+    [Status],
+    MaxRenewalsAllowed
 FROM dbo.Loans
-WHERE BorrowedAt >= '2024-01-01'
-    AND BorrowedAt < '2024-02-01';
+WHERE DueDate >= '2025-9-01'
+    AND DueDate < '2025-10-01';
 GO
 
 PRINT 'Result: Index Seek with range scan';
@@ -272,12 +273,12 @@ SELECT
     b.ISBN,
     a.FirstName,
     a.LastName,
-    c.CategoryName
+    c.Name
 FROM dbo.Books b
-INNER JOIN dbo.BookAuthors ba ON b.BookId = ba.BookId
-INNER JOIN dbo.Authors a ON ba.AuthorId = a.AuthorId
-INNER JOIN dbo.Categories c ON b.CategoryId = c.CategoryId
-WHERE b.PublishedDate >= '2020-01-01'
+INNER JOIN dbo.BookAuthors ba ON b.Id = ba.BookId
+INNER JOIN dbo.Authors a ON ba.AuthorId = a.Id
+INNER JOIN dbo.Categories c ON b.CategoryId = c.Id
+WHERE b.PublishedDate >= '2015-01-01'
 ORDER BY b.Title;
 GO
 
@@ -396,7 +397,7 @@ SELECT
     i.type_desc AS IndexType,
     i.is_unique AS IsUnique,
     i.is_primary_key AS IsPrimaryKey,
-    i.fill_factor AS FillFactor,
+    i.fill_factor AS [FillFactor],
     i.has_filter AS IsFiltered,
     i.filter_definition AS FilterDefinition,
     STUFF((
@@ -549,7 +550,7 @@ PRINT '';
 PRINT 'Query 1: WHERE Status = ... (Uses index)';
 SET STATISTICS IO ON;
 
-SELECT LoanId, MemberId, BookId, Status, DueDate
+SELECT Id, MemberId, Id, Status, DueDate
 FROM dbo.Loans
 WHERE Status = 1;  -- Borrowed
 
@@ -561,7 +562,7 @@ PRINT '';
 PRINT 'Query 2: WHERE Status = ... AND DueDate > ... (Uses index efficiently)';
 SET STATISTICS IO ON;
 
-SELECT LoanId, MemberId, BookId, Status, DueDate
+SELECT Id, MemberId, Id, Status, DueDate
 FROM dbo.Loans
 WHERE Status = 1  -- Borrowed
     AND DueDate > GETDATE();
@@ -574,7 +575,7 @@ PRINT '';
 PRINT 'Query 3: WHERE DueDate > ... (Index less efficient, may scan)';
 SET STATISTICS IO ON;
 
-SELECT LoanId, MemberId, BookId, Status, DueDate
+SELECT Id, MemberId, Id, Status, DueDate
 FROM dbo.Loans
 WHERE DueDate > GETDATE();  -- Can't seek directly to DueDate
 
@@ -621,7 +622,7 @@ PRINT 'Query needing Title and PageCount (not in index):';
 SET STATISTICS IO ON;
 
 SELECT
-    BookId,
+    Id,
     CategoryId,
     Title,
     PageCount
@@ -633,7 +634,7 @@ GO
 
 PRINT '';
 PRINT 'Execution Plan Analysis:';
-PRINT '  - Index Seek on IX_Books_CategoryId (finds BookId)';
+PRINT '  - Index Seek on IX_Books_CategoryId (finds Id)';
 PRINT '  - Key Lookup to get Title and PageCount (expensive!)';
 PRINT '';
 PRINT 'Solution: The existing index ALREADY includes these columns:';
@@ -698,7 +699,7 @@ PRINT 'Example: Querying only active books';
 SET STATISTICS IO ON;
 
 SELECT
-    BookId,
+    Id,
     Title,
     AvailableCopies
 FROM dbo.Books
@@ -1442,14 +1443,14 @@ SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
 SELECT
-    l.LoanId,
+    l.Id,
     l.BorrowedAt,
     l.DueDate,
     l.Status,
     b.Title AS BookTitle,
     b.ISBN
 FROM dbo.Loans l
-INNER JOIN dbo.Books b ON l.BookId = b.BookId
+INNER JOIN dbo.Books b ON l.Id = b.Id
 WHERE l.MemberId = 1
 ORDER BY l.BorrowedAt DESC;
 
