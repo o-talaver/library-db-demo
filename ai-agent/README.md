@@ -17,7 +17,7 @@
 | `src/LibraryAgent/Agent.cs` | агентний цикл: модель → інструмент → результат → модель … → відповідь |
 | `src/LibraryAgent/Tools.cs` | інструменти `run_sql` і `search_docs`: опис для моделі й виконання нашим кодом |
 | `src/LibraryAgent/Documents.cs` | нарізка markdown, ембединги, пошук через `<=>` |
-| `demo/005_overdue_fees.sql` | міграція з помилками для рев'ю агентом (Claude Code, Copilot) |
+| `migrations/005_overdue_fees.sql` | наступна міграція (облік штрафів), ще не застосована |
 
 ## Запуск
 
@@ -35,7 +35,7 @@ dotnet run --project src/LibraryAgent -- chat       # діалог; порожн
 ```
 
 `.env` у `.gitignore`: ключ у репозиторій не потрапляє. Модель змінюється через `OPENAI_MODEL`
-(за замовчуванням `gpt-5.5`; `gpt-5.4-mini` швидша і дешевша, але помиляється частіше — див. `demo/runs/`). Повне скидання бази: `docker compose down -v`.
+(за замовчуванням `gpt-5.5`; `gpt-5.4-mini` швидша і дешевша, але помиляється частіше). Повне скидання бази: `docker compose down -v`.
 
 ## Питання, які варто спробувати
 

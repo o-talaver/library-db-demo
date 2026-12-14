@@ -40,7 +40,6 @@ This project is designed as a teaching tool for students learning database progr
 - Separate, self-contained folder: [`ai-agent/`](ai-agent/README.md) (PostgreSQL 18, not SQL Server)
 - A small C# console agent: the schema from `pg_catalog` becomes the prompt, the model calls
   `run_sql` (read-only role `ai_ro`) and `search_docs` (embeddings in pgvector) in a visible loop
-- A migration with planted bugs for reviewing with a coding agent (Claude Code, Copilot)
 
 ## 🚀 Quick Start
 
