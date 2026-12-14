@@ -1,0 +1,27 @@
+модель: gpt-5.5
+
+── крок 1: модель отримала 2 повідомлень (1107 ток. на вході, 185 на виході)
+→ run_sql
+   SELECT b.id, b.title, b.isbn, COUNT(l.id) AS borrow_count
+   FROM loans l
+   JOIN books b ON b.id = l.book_id
+   WHERE l.borrowed_at >= DATE '2026-12-14' - INTERVAL '6 months'
+     AND l.borrowed_at <= DATE '2026-12-14'
+   GROUP BY b.id, b.title, b.isbn
+   ORDER BY borrow_count DESC, b.title
+   LIMIT 3;
+← id | title | isbn | borrow_count
+   5 | Місто | 978-966-03-0005-9 | 12
+   11 | Собака Баскервілів | 978-966-03-0011-0 | 10
+   17 | Learning SQL | 978-1-4920-7740-9 | 9
+
+── крок 2: модель отримала 4 повідомлень (1309 ток. на вході, 93 на виході)
+
+Три книги, які найчастіше брали за останні пів року:
+
+1. **«Місто»** — 12 видач  
+2. **«Собака Баскервілів»** — 10 видач  
+3. **«Learning SQL»** — 9 видач  
+
+Відповідь ґрунтується на даних таблиць `loans` і `books`.
+
