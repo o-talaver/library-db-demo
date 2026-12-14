@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "library": {
+      "command": "dotnet",
+      "args": ["run", "--no-build", "--project", "src/LibraryAgent", "--", "mcp"]
+    }
+  }
+}

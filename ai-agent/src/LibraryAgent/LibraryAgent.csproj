@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
+    <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
     <PackageReference Include="Npgsql" Version="9.0.4" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
     <PackageReference Include="Pgvector" Version="0.3.2" />

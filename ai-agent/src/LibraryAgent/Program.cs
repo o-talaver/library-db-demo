@@ -25,7 +25,7 @@ if (command == "schema")
     Console.WriteLine(await SystemPromptAsync());
     return;
 }
-if (command is not ("ask" or "chat" or "ingest" or "search"))
+if (command is not ("ask" or "chat" or "ingest" or "search" or "mcp"))
 {
     Console.WriteLine("""
         dotnet run -- schema            що модель знає про базу (системний промпт)
@@ -33,6 +33,7 @@ if (command is not ("ask" or "chat" or "ingest" or "search"))
         dotnet run -- chat              діалог (історія зберігається між питаннями)
         dotnet run -- ingest            правила з corpus/*.md → ембединги → doc_chunks
         dotnet run -- search "текст"    пошук за змістом без LLM: лише вектори і <=>
+        dotnet run -- mcp               ті самі інструменти як MCP-сервер (stdio) для Claude Code
         """);
     return;
 }
@@ -44,6 +45,10 @@ switch (command)
 {
     case "ingest":
         await Documents.IngestAsync(adminDb, embeddings, FindUp("corpus"));
+        break;
+
+    case "mcp":
+        await McpServer.RunAsync(new Tools(agentDb, embeddings), agentDb);
         break;
 
     case "search":

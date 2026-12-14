@@ -85,6 +85,6 @@ class Tools(NpgsqlDataSource agentDb, EmbeddingClient embeddings)
         var sb = new StringBuilder();
         foreach (var hit in await Documents.SearchAsync(agentDb, embeddings, query, limit: 3))
             sb.AppendLine($"[{hit.Source} › {hit.Heading}] (відстань {hit.Distance:F3})\n{hit.Body}\n");
-        return sb.ToString();
+        return sb.Length > 0 ? sb.ToString() : "(нічого не знайдено: таблиця doc_chunks порожня, спершу запустіть ingest)";
     }
 }
